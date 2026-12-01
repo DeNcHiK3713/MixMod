@@ -78,6 +78,7 @@ jobs:
         run: |
           sed -i "s/<Version>.*<\/Version>/<Version>${{ github.event.inputs.override_version || steps.version.outputs.version }}<\/Version>/" ./MixMod/MixMod.csproj
           sed -i "s/<PackageReference Include=\"UnityEngine.Modules\" Version=\".*\" IncludeAssets=\"compile\" \/>/<PackageReference Include=\"UnityEngine.Modules\" Version=\"${{ env.unity_version }}\" IncludeAssets=\"compile\" \/>/" ./MixMod/MixMod.csproj
+          sed -i "s/<PackageReference Include=\"UnityEngine.Modules\" Version=\".*\" IncludeAssets=\"compile\" \/>/<PackageReference Include=\"UnityEngine.Modules\" Version=\"${{ env.unity_version }}\" IncludeAssets=\"compile\" \/>/" ./UnityUnstripper/UnityUnstripper.csproj
 
       - name: Commit changes
         id: git_auto_commit
@@ -95,9 +96,10 @@ jobs:
       - name: Make packages
         working-directory: ${{ runner.temp }}/Release
         run: |
-          mkdir -p plugins
+          mkdir -p plugins patchers
           cp -r ${{ github.workspace }}/MixMod/bin/Release/net481/MixMod.dll $(ls -d ${{ github.workspace }}/MixMod/bin/Release/net481/*/) ./plugins/
-          zip -9 -r MixMod_${{ github.event.inputs.override_version || steps.version.outputs.version }}.zip ./plugins/MixMod.dll $(ls -d ./plugins/*/)
+          cp ${{ github.workspace }}/UnityUnstripper/bin/Release/net481/UnityUnstripper.dll ./patchers/
+          zip -9 -r MixMod_${{ github.event.inputs.override_version || steps.version.outputs.version }}.zip ./plugins/MixMod.dll $(ls -d ./plugins/*/) ./patchers/UnityUnstripper.dll
 
       - uses: "ncipollo/release-action@v1"
         with:

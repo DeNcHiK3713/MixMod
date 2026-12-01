@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="MixMod/MixMod.csproj" />
+  <Project Path="UnityUnstripper/UnityUnstripper.csproj" Id="34f678bc-2285-4d6a-86a9-f95f6664c513" />
 </Solution>
